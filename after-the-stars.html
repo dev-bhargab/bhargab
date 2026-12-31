@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050817">
+<title>After the Stars — 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#050817;--violet:#7957ff;--cyan:#65e7ff;--lav:#c8bbff;--silver:#e7eaf6;--mute:#9ba3c4;
+  --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--glass:rgba(200,187,255,.07);--edge:rgba(200,187,255,.22)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--navy)}
+body{font-family:var(--sans);font-weight:300;color:var(--silver);line-height:1.6;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body.locked{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.05}
+.eyebrow{font-size:.66rem;letter-spacing:.42em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
+
+#space{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#veil{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 4s;
+  background:radial-gradient(ellipse at 50% 60%,rgba(200,187,255,.42),rgba(121,87,255,.35) 35%,rgba(101,231,255,.12) 60%,transparent 80%)}
+#veil.on{opacity:1}
+#flash{position:fixed;inset:0;z-index:55;pointer-events:none;background:radial-gradient(circle,#fff,var(--cyan) 30%,var(--violet) 65%,var(--navy));opacity:0}
+
+.pill{display:inline-block;padding:16px 32px;border-radius:99px;border:1px solid var(--edge);letter-spacing:.2em;font-size:.76rem;font-weight:400;
+  background:linear-gradient(120deg,rgba(121,87,255,.28),rgba(101,231,255,.1));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:box-shadow .4s,border-color .4s,scale .3s}
+.pill:hover{box-shadow:0 0 40px rgba(121,87,255,.8),inset 0 0 20px rgba(101,231,255,.3);border-color:var(--cyan);scale:1.04}
+
+#loader{position:fixed;inset:0;z-index:70;display:grid;place-content:center;background:#02030a;transition:opacity 1s,visibility 1s;font-size:.7rem;letter-spacing:.4em;color:var(--mute)}
+#loader.done{opacity:0;visibility:hidden}
+
+/* Opening */
+#opening{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#dark{position:absolute;inset:0;background:#010206;z-index:-1}
+#seed{position:absolute;left:50%;top:42%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px var(--cyan),0 0 60px 14px var(--violet);opacity:0}
+.line{position:absolute;left:24px;right:24px;bottom:30%;font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,4vw,2.5rem);opacity:0;text-shadow:0 0 30px #000,0 0 10px #000}
+#portalWrap{position:absolute;display:flex;flex-direction:column;align-items:center;gap:36px;opacity:0;visibility:hidden}
+#portal{width:min(300px,62vw);aspect-ratio:1;border-radius:50%;position:relative}
+#portal i{position:absolute;inset:0;border-radius:50%;border:1px solid var(--edge);animation:spin 14s linear infinite}
+#portal i:nth-child(1){background:conic-gradient(transparent,rgba(101,231,255,.7),transparent 30%,rgba(121,87,255,.9),transparent 75%);
+  -webkit-mask:radial-gradient(closest-side,transparent 82%,#000 84%);mask:radial-gradient(closest-side,transparent 82%,#000 84%);animation-duration:6s}
+#portal i:nth-child(2){inset:9%;border-style:dashed;animation-direction:reverse;animation-duration:30s}
+#portal i:nth-child(3){inset:19%;box-shadow:0 0 50px var(--violet),inset 0 0 60px var(--violet);animation:breathe 4s ease-in-out infinite}
+@keyframes spin{to{rotate:360deg}}
+@keyframes breathe{50%{scale:1.09;box-shadow:0 0 80px var(--cyan),inset 0 0 40px var(--cyan)}}
+#skip{position:absolute;bottom:22px;right:22px;font-size:.72rem;letter-spacing:.2em;color:var(--mute)}
+
+#sound{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:52;border:1px solid var(--edge);border-radius:99px;padding:9px 16px;font-size:.7rem;letter-spacing:.18em;background:rgba(5,8,23,.75);backdrop-filter:blur(10px)}
+#sound[aria-pressed="true"]{color:var(--cyan);border-color:var(--cyan)}
+nav{position:fixed;right:10px;top:50%;translate:0 -50%;z-index:30;display:flex;flex-direction:column}
+nav button{width:30px;height:30px;display:grid;place-items:center}
+nav button::after{content:"";width:2px;height:14px;background:var(--mute);transition:.4s;border-radius:2px}
+nav button[aria-current="true"]::after{height:28px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+
+main{position:relative;z-index:1;overflow-x:clip}
+#opening:not([hidden])~#main{opacity:0}
+#opening:not([hidden])~#nav{visibility:hidden}
+section{position:relative;min-height:100vh;min-height:100svh}
+
+/* Hero */
+#hero{display:flex;flex-direction:column;justify-content:flex-end;padding:0 6vw 14vh}
+#hero h1{font-size:clamp(4.2rem,17.5vw,17rem);letter-spacing:-.045em;line-height:.86;text-shadow:0 0 80px rgba(121,87,255,.7)}
+#hero h1 span{display:inline-block;white-space:nowrap}
+#hero h1 b{display:inline-block;font-weight:300;background:linear-gradient(180deg,#fff 30%,var(--lav) 65%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.015em}
+#hero h1 .y b{font-style:italic;background-image:linear-gradient(180deg,#fff,var(--cyan) 50%,var(--violet))}
+#hero p{max-width:27em;font-size:clamp(1.05rem,2vw,1.45rem);margin-top:28px;border-left:1px solid var(--cyan);padding-left:20px}
+.cue{position:absolute;right:6vw;bottom:6vh;font-size:.62rem;letter-spacing:.4em;color:var(--mute);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{translate:0 -10px}}
+
+/* Constellation */
+#things{padding:100px 20px 90px;display:flex;flex-direction:column}
+#things h2,.head h2{font-size:clamp(2.4rem,6vw,5rem)}
+#map{position:relative;flex:1;min-height:520px;width:min(1100px,100%);margin:20px auto 0}
+#map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#map line{stroke:var(--lav);stroke-width:1;opacity:.18;stroke-dasharray:4 7;vector-effect:non-scaling-stroke;transition:1.2s}
+#map line.lit{opacity:1;stroke:var(--cyan);stroke-dasharray:none;filter:drop-shadow(0 0 5px var(--cyan))}
+.star{position:absolute;width:64px;height:64px;margin:-32px;display:grid;place-items:center;z-index:2}
+.star::before{content:"";width:40px;height:40px;background:#fff;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:twinkle 3s ease-in-out infinite}
+.star::after{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(rgba(121,87,255,.9),transparent 70%);z-index:-1;transition:.4s}
+.star:hover::after{inset:-10px}
+.star span{position:absolute;top:58px;font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.star.found::before{background:var(--cyan)}
+@keyframes twinkle{50%{scale:.65;rotate:45deg;opacity:.7}}
+#panel{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:5;width:min(460px,92%);padding:44px 34px 30px;text-align:center;border:1px solid var(--edge);border-radius:4px 40px;
+  background:linear-gradient(140deg,rgba(121,87,255,.24),rgba(5,8,23,.88));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 50px rgba(121,87,255,.35)}
+#msg{font-family:var(--serif);font-size:clamp(1.4rem,3.4vw,2rem);line-height:1.35;margin-bottom:24px;min-height:4em}
+#panel button{font-size:.68rem;letter-spacing:.3em;color:var(--cyan);padding:8px}
+.fx-bloom{animation:bloom .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bloom{from{scale:0;border-radius:50%;opacity:0}}
+.fx-comet{animation:comet .9s cubic-bezier(.2,.9,.2,1)}
+@keyframes comet{from{transform:translate(70vw,-40vh) skewX(-35deg);opacity:0;filter:blur(12px)}}
+.fx-fold{animation:fold 1s cubic-bezier(.2,1.2,.4,1)}
+@keyframes fold{from{transform:perspective(900px) rotateX(-95deg);opacity:0}}
+.fx-orbit{animation:orbit 1.1s cubic-bezier(.2,.9,.2,1)}
+@keyframes orbit{from{transform:perspective(900px) rotateY(540deg) scale(.2);opacity:0}}
+.fx-beam{animation:beam 1s ease}
+@keyframes beam{0%{clip-path:inset(49.5% 50%)}45%{clip-path:inset(49.5% 0)}100%{clip-path:inset(0)}}
+#found{text-align:center;color:var(--mute);font-size:.85rem;min-height:3.2em}
+
+/* Memory dimension */
+#memories{height:380vh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1300px;touch-action:pan-y;display:flex;flex-direction:column;justify-content:space-between;padding:52px 16px 66px;text-align:center}
+#ring{position:relative;flex:1;min-height:0;margin:18px 0;transform-style:preserve-3d}
+.mem{position:absolute;height:min(430px,100%,88vw);aspect-ratio:3/4;left:50%;top:50%;translate:-50% -50%;cursor:pointer}
+.mem .tilt{width:100%;height:100%;border:1px solid var(--edge);border-radius:180px 180px 10px 10px;padding:10px;background:var(--glass);transition:transform .25s,box-shadow .4s;overflow:hidden}
+.mem img{width:100%;height:100%;object-fit:cover;border-radius:170px 170px 4px 4px;display:block}
+.mem:hover .tilt,.mem:focus-visible .tilt{box-shadow:0 0 70px rgba(101,231,255,.55);border-color:var(--cyan)}
+#cap{font-family:var(--serif);font-style:italic;font-size:clamp(1.2rem,3vw,1.8rem);position:relative;z-index:200;text-shadow:0 2px 14px var(--navy);min-height:1.6em}
+.arrows{display:flex;gap:14px;justify-content:center;position:relative;z-index:200;margin-top:12px}
+.arrows button{width:52px;height:52px;border-radius:50%;border:1px solid var(--edge);background:rgba(5,8,23,.6)}
+.arrows button:hover{border-color:var(--cyan);box-shadow:0 0 22px var(--violet)}
+#box{position:fixed;inset:0;z-index:45;background:rgba(2,3,10,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 20px 76px}
+#box img{max-width:100%;max-height:68vh;box-shadow:0 0 100px rgba(121,87,255,.6);animation:bloomin .6s ease}
+@keyframes bloomin{from{opacity:0;scale:.9;filter:blur(20px)}}
+#box div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#box .pill{padding:12px 20px}
+
+/* Letter */
+#letterSec{display:grid;place-content:center;justify-items:center;padding:100px 20px;text-align:center;gap:34px}
+#env{position:relative;width:min(470px,86vw);aspect-ratio:8/5;perspective:1000px;animation:hover3d 7s ease-in-out infinite}
+@keyframes hover3d{0%,100%{transform:perspective(900px) rotateX(9deg) rotateY(-13deg)}50%{transform:perspective(900px) rotateX(-4deg) rotateY(13deg) translateY(-18px)}}
+#env i{position:absolute;display:block}
+#env .body{inset:0;border:1px solid rgba(101,231,255,.55);border-radius:12px;background:linear-gradient(135deg,rgba(101,231,255,.16),rgba(121,87,255,.22));box-shadow:0 0 60px rgba(101,231,255,.3),inset 0 0 50px rgba(121,87,255,.4);backdrop-filter:blur(8px)}
+#env .sheet{left:8%;right:8%;top:10%;bottom:8%;border-radius:4px;background:linear-gradient(#fff,#dcd6ff);transition:translate 1s .6s;opacity:.92}
+#env .pocket{inset:0;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);background:linear-gradient(rgba(70,60,160,.88),rgba(20,24,70,.95));border-radius:12px}
+#env .flap{left:0;right:0;top:0;height:60%;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(rgba(150,130,255,.92),rgba(70,75,170,.92));transform-origin:top;transition:transform .9s}
+#env .wax{left:50%;top:60%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--cyan) 35%,var(--violet) 75%);box-shadow:0 0 30px 8px rgba(101,231,255,.6);animation:breathe2 2.4s infinite;transition:opacity .4s}
+@keyframes breathe2{50%{box-shadow:0 0 50px 16px rgba(121,87,255,.7)}}
+#env.open .flap{transform:rotateX(180deg);opacity:.5}
+#env.open .sheet{translate:0 -55%}
+#env.open .wax{opacity:0}
+#paper{width:min(680px,100%);text-align:left;padding:clamp(28px,6vw,64px);border:1px solid var(--edge);border-radius:2px 60px;background:linear-gradient(160deg,rgba(231,234,246,.11),rgba(12,14,40,.9));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 40px 100px rgba(0,0,0,.6);animation:bloomin 1s}
+.stack{display:grid}
+.stack>div{grid-area:1/1;white-space:pre-wrap;font-family:var(--serif);font-size:clamp(1.08rem,2.4vw,1.3rem);line-height:1.75}
+#ghost{visibility:hidden}
+#paper button{margin-top:20px;font-size:.66rem;letter-spacing:.3em;color:var(--cyan)}
+
+/* Chaos */
+#chaos{padding:110px 6vw;display:grid;grid-template-columns:1fr 1.15fr;gap:60px;align-items:center}
+#chaos h2{font-family:var(--sans);font-weight:200;font-size:clamp(2.4rem,6vw,5.2rem);text-transform:uppercase;letter-spacing:.02em}
+#chaos h2 em{display:block;color:transparent;-webkit-text-stroke:1px var(--cyan);font-style:normal}
+#radar{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;margin:30px 0;position:relative;border:1px solid var(--cyan);overflow:hidden;
+  background:repeating-radial-gradient(circle,transparent 0 31px,rgba(101,231,255,.25) 32px 33px)}
+#radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(101,231,255,.55),transparent 28%);animation:spin 5s linear infinite}
+.scanning #radar::before{animation-duration:.7s}
+#pct{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem;font-weight:200}
+#log{font-family:ui-monospace,monospace;font-size:.78rem;color:var(--cyan);min-height:3.4em}
+#result{font-family:var(--serif);font-size:1.45rem;line-height:1.35;margin-top:18px;border-top:1px solid var(--cyan);padding-top:18px}
+.preds{list-style:none;display:grid;gap:16px}
+.preds li{display:grid;grid-template-columns:5em 1fr;gap:18px;align-items:center;padding:20px 24px;border:1px solid rgba(101,231,255,.28);background:linear-gradient(90deg,rgba(101,231,255,.1),transparent);
+  clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);transition:translate .3s,background .3s}
+.preds li:nth-child(even){margin-left:36px}
+.preds li:hover{translate:-10px 0;background:linear-gradient(90deg,rgba(121,87,255,.35),transparent)}
+.preds b{font-weight:200;font-size:2.1rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+.preds i{grid-column:1/-1;height:2px;background:linear-gradient(90deg,var(--violet),var(--cyan)) no-repeat;background-size:var(--p) 100%;animation:fill 2s ease}
+@keyframes fill{from{background-size:0 100%}}
+#secretKey{position:absolute;right:11vw;bottom:34px;width:40px;height:40px;font-size:17px;color:var(--lav);opacity:.45;animation:float 4s infinite}
+#secretKey:hover,#secretKey:focus-visible{opacity:1;text-shadow:0 0 16px #fff}
+
+/* Secret room */
+#room{position:fixed;inset:0;z-index:48;overflow:auto;background:radial-gradient(circle at 50% 75%,#6b3a12,#24120b 45%,#0b0605);color:#ffefd0;text-align:center;animation:iris 1.4s cubic-bezier(.7,0,.2,1)}
+@keyframes iris{from{clip-path:circle(0 at 85% 90%)}to{clip-path:circle(150% at 85% 90%)}}
+#flies{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#roomIn{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:60px 24px 90px}
+#roomIn h2{font-style:italic;font-size:clamp(2.6rem,8vw,5.5rem);color:#ffd788;text-shadow:0 0 40px #ff9d2e}
+#jar{width:130px;height:165px;border:2px solid rgba(255,226,165,.6);border-radius:28px 28px 46px 46px;position:relative;margin:26px 0 6px;background:radial-gradient(circle at 50% 70%,rgba(255,190,70,.55),transparent 70%);box-shadow:0 0 60px rgba(255,170,50,.45)}
+#jar::before{content:"";position:absolute;left:18px;right:18px;top:-18px;height:18px;border-radius:6px 6px 0 0;background:#8a5a2b}
+#note{font-family:var(--serif);font-size:1.35rem;max-width:24em;min-height:4.2em}
+#room .pill{border-color:#ffd788;background:rgba(255,190,70,.14)}
+
+/* Finale */
+#finale{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px 100px;overflow:hidden}
+#clock{width:min(430px,80vw);overflow:visible;filter:drop-shadow(0 0 24px var(--violet))}
+#countdown{font-size:.8rem;letter-spacing:.24em;color:var(--mute);margin:22px 0 40px;font-variant-numeric:tabular-nums}
+#finale .f{opacity:0;translate:0 30px;filter:blur(10px);transition:opacity 1.6s,translate 1.6s,filter 1.6s,scale .3s}
+#finale .f.in{opacity:1;translate:0 0;filter:none}
+.say{font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,3.6vw,2.4rem)}
+#finale h2{font-size:clamp(3rem,10vw,8.4rem);margin:46px 0 22px;letter-spacing:-.02em;overflow-wrap:anywhere;text-shadow:0 0 60px var(--violet),0 0 20px rgba(101,231,255,.6)}
+#finale .wish{max-width:30em;font-size:1.1rem}
+#finale .made{margin:40px 0 26px;font-size:.75rem;letter-spacing:.2em;color:var(--lav)}
+
+#dot,#halo{position:fixed;left:0;top:0;z-index:80;border-radius:50%;pointer-events:none;translate:-50% -50%;opacity:0}
+#dot{width:6px;height:6px;background:#fff;box-shadow:0 0 10px var(--cyan)}
+#halo{width:36px;height:36px;border:1px solid var(--lav);transition:width .25s,height .25s,background .25s}
+#halo.big{width:62px;height:62px;background:rgba(121,87,255,.2)}
+.cursor,.cursor *{cursor:none!important}
+.cursor #dot,.cursor #halo{opacity:1}
+
+/* Orbit of months */
+#orbit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:100px 20px;text-align:center}
+#orbit h2,#coupons h2,#wish h2{font-size:clamp(2.4rem,6vw,4.6rem)}
+#dial{position:relative;width:min(560px,calc(100vw - 76px),64vh);aspect-ratio:1;border-radius:50%;border:1px dashed var(--edge)}
+#dial::before{content:"";position:absolute;inset:16%;border-radius:50%;border:1px solid var(--edge);box-shadow:inset 0 0 70px rgba(121,87,255,.5),0 0 40px rgba(101,231,255,.15)}
+#dial button{position:absolute;width:48px;height:48px;margin:-24px;border-radius:50%;border:1px solid var(--edge);background:#0c1030;font-size:.66rem;letter-spacing:.08em;transition:.35s}
+#dial button:hover,#dial button[aria-pressed="true"]{border-color:var(--cyan);background:var(--violet);box-shadow:0 0 26px var(--violet);scale:1.2}
+#core{position:absolute;inset:21%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#core b{font-family:var(--serif);font-weight:300;font-style:italic;font-size:clamp(1.3rem,5vw,2.4rem);color:var(--cyan)}
+#core span{font-size:clamp(.82rem,2.6vw,1.08rem);line-height:1.45}
+/* Scratch vouchers */
+#coupons{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:100px 20px;text-align:center}
+#tickets{display:grid;gap:22px;width:min(640px,100%);margin-top:20px}
+.ticket{position:relative;height:150px;border:1px solid var(--edge);overflow:hidden;background:linear-gradient(110deg,#17124a,#0b2440);
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 16px,#000 17px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 16px,#000 17px) right/51% 100% no-repeat;
+  mask:radial-gradient(circle at 0 50%,transparent 16px,#000 17px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 16px,#000 17px) right/51% 100% no-repeat}
+.ticket p{position:absolute;inset:0;display:grid;place-content:center;padding:14px 34px;font-family:var(--serif);font-size:1.2rem;line-height:1.35}
+.ticket canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .7s}
+.ticket.done canvas{opacity:0;pointer-events:none}
+.reveal{font-size:.66rem;letter-spacing:.28em;color:var(--cyan);padding:8px}
+/* Wish */
+#wish{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:100px 20px;text-align:center;overflow:hidden}
+#wishText{width:min(560px,100%);background:transparent;border:0;border-bottom:1px solid var(--lav);color:var(--silver);font:italic 300 1.5rem var(--serif);text-align:center;resize:none;padding:12px}
+#wishText:focus{outline:0;border-color:var(--cyan);box-shadow:0 14px 24px -18px var(--cyan)}
+.orb{position:absolute;left:50%;bottom:30%;width:46px;height:46px;margin-left:-23px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff,var(--cyan) 30%,var(--violet) 60%,transparent 72%);animation:rise 4.5s cubic-bezier(.4,0,.7,1) forwards}
+@keyframes rise{20%{scale:1.6}to{translate:14vw -90vh;scale:.1;opacity:0}}
+#midnight{position:fixed;left:50%;top:18px;translate:-50% 0;z-index:65;width:min(440px,92vw);text-align:center;padding:20px;border:1px solid var(--cyan);border-radius:30px;background:rgba(10,12,40,.94);box-shadow:0 0 60px var(--violet)}
+#midnight p{font-family:var(--serif);font-size:1.35rem;margin-bottom:12px}
+/* Terms */
+#terms{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 18px}
+#contract{width:min(680px,100%);padding:clamp(26px,6vw,56px);background:#e7eaf6;color:#151a3a;border-radius:3px;rotate:-1deg;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 60px rgba(121,87,255,.35)}
+#contract .eyebrow{color:#5a3be0}
+#contract h2{font-size:clamp(2rem,5.5vw,3.4rem)}
+#contract ol{margin:26px 0 26px 20px;font-size:1.02rem}
+#contract li{padding:9px 0 9px 6px;border-bottom:1px solid rgba(21,26,58,.15)}
+#sign{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+#contract .pill{background:#2b1b78;color:#fff}
+#decline{text-decoration:underline;padding:10px;transition:scale .3s}
+#verdictT{margin-top:18px;text-align:center;font-family:var(--serif);font-style:italic;font-size:1.25rem;min-height:2em}
+#stamp{display:block;width:max-content;margin:8px auto 0;border:4px double #7957ff;color:#5a3be0;padding:6px 20px;letter-spacing:.25em;font-weight:500;rotate:-9deg;animation:slam .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes slam{from{scale:3;opacity:0}}
+@media(max-width:820px){
+  #chaos{grid-template-columns:1fr;padding:90px 18px 100px}
+  .preds li:nth-child(even){margin-left:14px}
+  #radar{margin-inline:auto}
+  nav{display:none}
+  #hero{padding-bottom:18vh}
+  #hero h1 span{display:block}
+  #hero h1{font-size:clamp(4.6rem,27vw,11rem)}
+  .cue{right:20px;bottom:26px}
+}
+@media(max-height:520px){#stage{padding:14px 16px 12px}#stage .eyebrow{display:none}#stage h2{font-size:1.6rem}#ring{margin:8px 0}#cap{font-size:1rem}.arrows{margin-top:4px}.arrows button{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<div id="loader">GATHERING STARDUST…</div>
+<canvas id="space" aria-hidden="true"></canvas>
+<div id="veil"></div>
+<div id="flash"></div>
+<div id="dot"></div><div id="halo"></div>
+
+<div id="opening">
+  <div id="dark"></div>
+  <div id="seed"></div>
+  <p class="line" id="l1">Somewhere, between yesterday and tomorrow...</p>
+  <p class="line" id="l2">There's a little universe waiting for you.</p>
+  <div id="portalWrap">
+    <div id="portal" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button class="pill" id="enter">ENTER YOUR LITTLE UNIVERSE →</button>
+  </div>
+  <button id="skip">SKIP INTRO</button>
+</div>
+
+<button id="sound" aria-pressed="false">♪ SOUND OFF</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<main id="main" inert>
+  <section id="hero" data-name="Hello 2027">
+    <h1 aria-label="Hello, 2027."><span class="h">HELLO,</span> <span class="y">2027.</span></h1>
+    <p>Another year begins. And somehow, you're still my favourite plot twist.</p>
+    <div class="cue" aria-hidden="true">DRIFT DOWN ↓</div>
+  </section>
+
+  <section id="things" data-name="Constellation of little things">
+    <div class="head" style="text-align:center"><p class="eyebrow">Chart 01 — five stars, five confessions</p><h2>A universe of little things</h2></div>
+    <div id="map">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="lines"></svg>
+      <div id="panel" hidden role="dialog" aria-labelledby="msg" tabindex="-1">
+        <p class="eyebrow" id="starName"></p><p id="msg"></p><button id="closePanel">RETURN TO THE SKY</button>
+      </div>
+    </div>
+    <p id="found" aria-live="polite">Touch a star.</p>
+  </section>
+
+  <section id="orbit" data-name="Your 2027 in twelve orbits">
+    <div class="head"><p class="eyebrow">Orbit map — tap a month</p><h2>Twelve little plans</h2></div>
+    <div id="dial"><div id="core" aria-live="polite"><b>2027</b><span>One lap around the sun. I've made some plans.</span></div></div>
+  </section>
+
+  <section id="memories" data-name="Memory dimension">
+    <div id="stage">
+      <div class="head"><p class="eyebrow">Dimension 02 — scroll, swipe or use the arrows</p><h2>The memory dimension</h2></div>
+      <div id="ring"></div>
+      <div><p id="cap" aria-live="polite"></p>
+        <div class="arrows"><button id="back" aria-label="Previous memory">←</button><button id="fwd" aria-label="Next memory">→</button></div></div>
+    </div>
+  </section>
+
+  <section id="letterSec" data-name="The letter">
+    <div class="head"><p class="eyebrow">Transmission 03</p><h2>Something drifted in for you</h2></div>
+    <button id="env" aria-label="Open the letter"><i class="body"></i><i class="sheet"></i><i class="pocket"></i><i class="flap"></i><i class="wax"></i></button>
+    <p id="envHint" style="color:var(--mute)">Touch the glowing seal.</p>
+    <article id="paper" hidden tabindex="-1">
+      <p class="sr" id="readable"></p>
+      <div class="stack" aria-hidden="true"><div id="ghost"></div><div id="typed"></div></div>
+      <button id="all">SHOW THE WHOLE LETTER</button>
+    </article>
+  </section>
+
+  <section id="coupons" data-name="Scratch vouchers">
+    <div class="head"><p class="eyebrow">Redeemable all year</p><h2>Scratch to claim</h2></div>
+    <p style="color:var(--mute)">Three vouchers. Fully binding. Unfortunately for me.</p>
+    <div id="tickets"></div>
+  </section>
+
+  <section id="chaos" data-name="Chaos corner">
+    <div>
+      <p class="eyebrow">Sector 04 — the chaos corner</p>
+      <h2>2027 <em>Survival</em> Predictions</h2>
+      <div id="radar" aria-hidden="true"><span id="pct">??</span></div>
+      <button class="pill" id="calc">CALCULATE OUR 2027 FATE</button>
+      <p id="log" aria-live="polite"></p>
+      <p id="result" hidden aria-live="polite"></p>
+    </div>
+    <ul class="preds" id="preds"></ul>
+    <button id="secretKey" aria-label="A tiny mysterious star">✧</button>
+  </section>
+
+  <section id="terms" data-name="Terms and conditions">
+    <div id="contract">
+      <p class="eyebrow">Please read carefully (you won't)</p>
+      <h2>Terms &amp; Conditions of being my favourite, 2027</h2>
+      <ol>
+        <li>You will be stared at. Looking that good is your fault, not mine.</li>
+        <li>"I'm not hungry" means my fries are now jointly owned.</li>
+        <li>Replying with just "k" is a punishable offence. Penalty: one kiss.</li>
+        <li>You may steal my hoodie. I may tell you it looks better on you, repeatedly.</li>
+        <li>All arguments pause if you do the face. You know the face.</li>
+        <li>Flirting with you will continue without notice, especially when you're trying to be serious.</li>
+      </ol>
+      <div id="sign"><button class="pill" id="accept">I ACCEPT, OBVIOUSLY</button><button id="decline">Decline</button></div>
+      <p id="verdictT" aria-live="polite"></p>
+      <span id="stamp" hidden>SEALED</span>
+    </div>
+  </section>
+
+  <section id="wish" data-name="Make a wish">
+    <div class="head"><p class="eyebrow">Before the clock strikes</p><h2>Send a wish to the stars</h2></div>
+    <label class="sr" for="wishText">Your wish for 2027</label>
+    <textarea id="wishText" rows="2" maxlength="140" placeholder="In 2027, I wish…"></textarea>
+    <button class="pill" id="release">RELEASE IT ↑</button>
+    <p id="wishNote" aria-live="polite" style="color:var(--mute)">It stays on this device. Only you and the universe know.</p>
+  </section>
+
+  <section id="finale" data-name="Midnight">
+    <svg id="clock" viewBox="-110 -110 220 220" role="img" aria-label="A clock approaching midnight"></svg>
+    <p id="countdown"></p>
+    <p class="say f">One more year. A million possibilities.</p>
+    <p class="say f">Let's make 2027 unforgettable.</p>
+    <h2 class="f" id="hny">HAPPY NEW YEAR, YOU.</h2>
+    <p class="wish f">Stay wonderful. Keep shining. And please don't become even more annoying than last year.</p>
+    <p class="made f">Made with an unreasonable amount of effort, just for you. ♡</p>
+    <button class="pill f" id="replay">REPLAY THE EXPERIENCE</button>
+  </section>
+</main>
+
+<div id="midnight" role="alert" hidden><p>It's midnight. Happy New Year, favourite plot twist.</p><button class="pill" id="toFinale">SEE THE SKY EXPLODE</button></div>
+
+<div id="box" role="dialog" aria-modal="true" aria-label="Memory viewer" hidden>
+  <img id="boxImg" alt=""><p id="boxCap" style="font-family:var(--serif);font-style:italic;font-size:1.4rem"></p>
+  <div><button class="pill" id="bPrev">← PREV</button><button class="pill" id="bClose">CLOSE</button><button class="pill" id="bNext">NEXT →</button></div>
+</div>
+
+<div id="room" data-lenis-prevent role="dialog" aria-modal="true" aria-label="The secret room" hidden>
+  <canvas id="flies" aria-hidden="true"></canvas>
+  <div id="roomIn">
+    <h2>Well, you found it.</h2>
+    <p>Here's a little extra reminder that you're pretty awesome.</p>
+    <button id="jar" aria-label="Open the jar of fireflies"></button>
+    <p style="font-size:.7rem;letter-spacing:.3em">TAP THE JAR</p>
+    <p id="note" aria-live="polite">Also, you're very nosy. I find that unfairly cute.</p>
+    <button class="pill" id="leave">SNEAK BACK OUT</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+/* ================= PERSONALISE HERE ================= */
+const CONFIG = {
+  herName: "",     // e.g. "Riya"
+  music: "",       // optional, e.g. "our-song.mp3" in the same folder
+  photos: [        // e.g. src:"photo1.jpg"
+    {src:"", caption:"Chapter one: you, being suspicious of the camera"},
+    {src:"", caption:"A perfectly ordinary day that wasn't"},
+    {src:"", caption:"Evidence of laughter (loud)"},
+    {src:"", caption:"The face you make before arguing"},
+    {src:"", caption:"One of my favourite versions of you"},
+    {src:"", caption:"Space reserved for 2027"}
+  ]
+};
+/* ==================================================== */
+
+const $ = s => document.querySelector(s);
+const make = (tag, props) => Object.assign(document.createElement(tag), props);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = innerWidth < 820;
+const R = (a, b) => a + Math.random() * (b - a);
+const G = !calm && window.gsap;
+if (G && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+let lenis = null;
+if (!calm && window.Lenis) {
+  lenis = new Lenis({duration: 1.1});
+  if (G) { lenis.on('scroll', () => window.ScrollTrigger && ScrollTrigger.update()); }
+  const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf); lenis.stop();
+}
+function lock(on) { document.body.classList.toggle('locked', on); $('#main').inert = on; if (lenis) on ? lenis.stop() : lenis.start(); }
+function goTo(y) { if (lenis) lenis.scrollTo(y); else scrollTo({top: y, behavior: calm ? 'auto' : 'smooth'}); }
+
+/* ---------- Sound: all synthesised, off until asked ---------- */
+let ac, master, soundOn = false, chime;
+const song = CONFIG.music ? new Audio(CONFIG.music) : null;
+if (song) { song.loop = true; song.volume = .45; }
+function initAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (ac || !AC) return;
+  ac = new AC(); master = ac.createGain(); master.connect(ac.destination);
+  if (!song) {
+    const filter = ac.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 650;
+    const pad = ac.createGain(); pad.gain.value = .05; filter.connect(pad).connect(master);
+    [110, 164.8, 220.4, 246.9, 329.2].forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), depth = ac.createGain();
+      o.type = i < 2 ? 'sawtooth' : 'triangle'; o.frequency.value = f; g.gain.value = .25;
+      l.frequency.value = .04 + i * .023; depth.gain.value = .2; l.connect(depth).connect(g.gain);
+      o.connect(g).connect(filter); o.start(); l.start();
+    });
+  }
+}
+function note(f, delay = 0, len = 1, vol = .06) {
+  if (!soundOn || !ac) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(master); o.start(t); o.stop(t + len);
+}
+const chord = (list, gap = .08, len = 1.2, vol) => list.forEach((f, i) => note(f, i * gap, len, vol));
+function whoosh(len = 2) {
+  if (!soundOn || !ac) return;
+  const buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = 'bandpass'; g.gain.value = .25;
+  f.frequency.setValueAtTime(150, ac.currentTime); f.frequency.exponentialRampToValueAtTime(3500, ac.currentTime + len);
+  s.connect(f).connect(g).connect(master); s.start();
+}
+function setSound(on) {
+  soundOn = on; initAudio();
+  if (ac) { on ? ac.resume() : ac.suspend(); }
+  if (song) on ? song.play().catch(() => {}) : song.pause();
+  clearInterval(chime);
+  if (on && !song) chime = setInterval(() => { if (!document.hidden) note([880,987.8,1318.5,1480,1760][Math.random() * 5 | 0], 0, 3, .018); }, 1900);
+  $('#sound').textContent = on ? '♪ SOUND ON' : '♪ SOUND OFF';
+  $('#sound').setAttribute('aria-pressed', on);
+}
+$('#sound').onclick = () => setSound(!soundOn);
+document.addEventListener('visibilitychange', () => {
+  if (!soundOn) return;
+  if (ac) document.hidden ? ac.suspend() : ac.resume();
+  if (song) document.hidden ? song.pause() : song.play().catch(() => {});
+});
+
+/* ---------- Three.js universe ---------- */
+const space = {warp: 0, spark() {}, explode() {}};
+const pointer = {x: 0, y: 0};
+function buildUniverse() {
+  const renderer = new THREE.WebGLRenderer({canvas: $('#space'), antialias: !mobile, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.75));
+  renderer.setClearColor(0x050817);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, .1, 1200);
+  camera.position.z = 30;
+
+  const canvasTex = (w, h, draw) => { const c = make('canvas', {width: w, height: h}); draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); };
+  const glow = canvasTex(128, 128, x => {
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  });
+  const additive = o => Object.assign({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}, o);
+
+  /* nebulae */
+  const cloud = rgb => canvasTex(512, 512, x => {
+    for (let i = 0; i < 170; i++) {
+      const a = R(0, 7), d = Math.pow(Math.random(), .8) * 170, px = 256 + Math.cos(a) * d * 1.2, py = 256 + Math.sin(a) * d * .7, r = R(14, 80);
+      const g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, `rgba(${rgb},${R(.02, .09)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
+    }
+  });
+  const nebulae = [['121,87,255', -70, 30, -160, 230], ['101,231,255', 95, -45, -200, 220], ['190,110,255', 20, -10, -240, 320], ['60,80,220', -100, -60, -190, 240]].map(([c, x, y, z, s]) => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial(additive({map: cloud(c), opacity: .85})));
+    m.position.set(x, y, z); m.scale.set(s, s, 1); scene.add(m); return m;
+  });
+
+  /* stars + warp streaks */
+  const N = mobile ? 2200 : 4800, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), streak = new Float32Array(N * 6), sc = new Float32Array(N * 6);
+  const tints = [[1,1,1],[.4,.9,1],[.75,.68,1]];
+  for (let i = 0; i < N; i++) {
+    pos.set([R(-200, 200), R(-130, 130), R(-300, 30)], i * 3);
+    const t = tints[Math.random() < .65 ? 0 : 1 + (i % 2)];
+    col.set(t, i * 3); sc.set([...t, 0, 0, 0], i * 6);
+  }
+  const geo = (p, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; };
+  const stars = new THREE.Points(geo(pos, col), new THREE.PointsMaterial(additive({size: 1.15, map: glow, vertexColors: true})));
+  const streaks = new THREE.LineSegments(geo(streak, sc), new THREE.LineBasicMaterial(additive({vertexColors: true})));
+  stars.frustumCulled = streaks.frustumCulled = false; scene.add(stars, streaks);
+
+  /* bokeh: near, soft, out of focus */
+  const bokeh = new THREE.Group();
+  for (let i = 0; i < (mobile ? 14 : 28); i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial(additive({map: glow, color: i % 2 ? 0x65e7ff : 0x7957ff, opacity: R(.08, .28)})));
+    s.position.set(R(-30, 30), R(-20, 20), R(2, 20)); s.scale.setScalar(R(.4, 2.6)); s.userData.p = R(0, 7); bokeh.add(s);
+  }
+  scene.add(bokeh);
+
+  /* planets */
+  const planetTex = stops => canvasTex(512, 256, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1100; i++) {
+      x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '8,8,40'},${R(.015, .09)})`;
+      const px = R(0, w), py = R(0, h), rx = R(5, 50), ry = R(1, 8);
+      for (const off of [-w, 0, w]) { x.beginPath(); x.ellipse(px + off, py, rx, ry, 0, 0, 7); x.fill(); }
+    }
+  });
+  const atmosphere = (r, color) => new THREE.Mesh(new THREE.SphereGeometry(r * 1.17, 48, 48), new THREE.ShaderMaterial(additive({
+    side: THREE.BackSide, uniforms: {c: {value: new THREE.Color(color)}},
+    vertexShader: 'varying vec3 n;varying vec3 v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-m.xyz;gl_Position=projectionMatrix*m;}',
+    fragmentShader: 'uniform vec3 c;varying vec3 n;varying vec3 v;void main(){float d=max(0.,dot(-normalize(n),normalize(v)));gl_FragColor=vec4(c,pow(min(1.,d*1.9),3.));}'
+  })));
+  const planet = (r, stops, halo) => {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 64), new THREE.MeshStandardMaterial({map: planetTex(stops), roughness: .85, metalness: .1}));
+    g.add(body, atmosphere(r, halo)); g.userData.body = body; return g;
+  };
+  const world = new THREE.Group(); scene.add(world);
+  const big = planet(6, ['#160c45','#7957ff','#2b1b78','#65e7ff','#3d2aa0','#c8bbff','#130a3a'], 0x7957ff);
+  const rings = new THREE.Mesh(new THREE.RingGeometry(8, 12.5, 128), new THREE.MeshBasicMaterial(additive({side: THREE.DoubleSide, map: null, color: 0x9a86ff, opacity: .2})));
+  const dustN = 1400, dp = new Float32Array(dustN * 3), dc = new Float32Array(dustN * 3);
+  for (let i = 0; i < dustN; i++) { const a = R(0, 7), d = R(7.8, 13); dp.set([Math.cos(a) * d, Math.sin(a) * d, R(-.12, .12)], i * 3); dc.set(i % 3 ? [.75,.7,1] : [.4,.9,1], i * 3); }
+  const dust = new THREE.Points(geo(dp, dc), new THREE.PointsMaterial(additive({size: .22, map: glow, vertexColors: true})));
+  const disc = new THREE.Group(); disc.add(rings, dust); disc.rotation.set(-1.22, .28, 0); big.add(disc);
+  const small = planet(1.7, ['#0b2a4a','#65e7ff','#e7eaf6','#2a6a9a'], 0x65e7ff);
+  const moon = planet(.8, ['#e7eaf6','#8f8ab5','#c8bbff','#57517d'], 0xc8bbff);
+  const sun = new THREE.Sprite(new THREE.SpriteMaterial(additive({map: glow, color: 0x8a6dff, opacity: .65})));
+  sun.scale.setScalar(34); sun.position.set(5, 3, -12);
+  world.add(sun, big, small, moon);
+  scene.add(new THREE.AmbientLight(0x5a5ab0, .45));
+  const key = new THREE.DirectionalLight(0xbff4ff, 1.35); key.position.set(-6, 7, 8); scene.add(key);
+  const rim = new THREE.PointLight(0x7957ff, 2.2, 90); rim.position.set(20, -6, 4); scene.add(rim);
+
+  /* particle bursts with light trails */
+  const M = mobile ? 1600 : 3200, bp = new Float32Array(M * 6), bc = new Float32Array(M * 6);
+  const bits = Array.from({length: M}, () => ({life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), c: [1,1,1]}));
+  const bursts = new THREE.LineSegments(geo(bp, bc), new THREE.LineBasicMaterial(additive({vertexColors: true})));
+  bursts.frustumCulled = false; scene.add(bursts);
+  let cursor = 0;
+  function emit(origin, n, speed) {
+    for (let i = 0; i < n; i++) {
+      const b = bits[cursor++ % M];
+      b.p.copy(origin); b.v.set(R(-1, 1), R(-1, 1), R(-1, 1)).normalize().multiplyScalar(R(speed * .25, speed));
+      b.life = R(.7, 1.3); b.c = [[1,1,1],[.4,.9,1],[.6,.45,1],[.8,.73,1]][i % 4];
+    }
+  }
+  const toWorld = (x, y) => {
+    const h = Math.tan(camera.fov * Math.PI / 360) * 25;
+    return new THREE.Vector3(camera.position.x + (x / innerWidth * 2 - 1) * h * camera.aspect, camera.position.y - (y / innerHeight * 2 - 1) * h, camera.position.z - 25);
+  };
+  space.spark = (x, y, n = 50, s = .2) => { if (!calm) emit(toWorld(x, y), n, s); };
+  space.explode = () => {
+    if (calm) return;
+    emit(toWorld(innerWidth / 2, innerHeight * .45), M * .45, .75);
+    for (let i = 1; i < 8; i++) setTimeout(() => emit(toWorld(R(.08, .92) * innerWidth, R(.1, .7) * innerHeight), 240, .38), i * 420);
+  };
+
+  let narrow = false;
+  function resize() {
+    camera.aspect = innerWidth / innerHeight; narrow = camera.aspect < .9; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight, false); if (calm) draw(0);
+  }
+  let cx = 0, cy = 0;
+  function draw(t) {
+    const s = t / 1000, scroll = Math.min(scrollY / innerHeight, 1.6), w = space.warp;
+    cx += (pointer.x - cx) * .04; cy += (pointer.y - cy) * .04;
+    camera.position.x = cx * 3.2; camera.position.y = -cy * 2;
+    camera.lookAt(cx, -cy * .5, 0);
+    camera.fov = 60 + w * 45; camera.updateProjectionMatrix();
+    const speed = calm ? 0 : .035 + w * 7;
+    for (let i = 0; i < N; i++) {
+      let z = pos[i * 3 + 2] + speed; if (z > 30) z -= 330;
+      pos[i * 3 + 2] = z;
+      const x = pos[i * 3], y = pos[i * 3 + 1];
+      streak.set([x, y, z, x, y, z - w * 34], i * 6);
+    }
+    stars.geometry.attributes.position.needsUpdate = true;
+    streaks.visible = w > .01; if (streaks.visible) streaks.geometry.attributes.position.needsUpdate = true;
+    nebulae.forEach((n, i) => { n.material.rotation = s * .006 * (i % 2 ? 1 : -1); });
+
+    const k = narrow ? .68 : 1;
+    world.scale.setScalar(k);
+    world.position.set(narrow ? 2 : 9, (narrow ? 6.5 : 2.5) + scroll * 22 + Math.sin(s * .4) * .4, -2);
+    world.visible = scroll < 1.5;
+    big.userData.body.rotation.y = s * .06; disc.rotation.z = s * .035;
+    small.position.set(Math.cos(s * .11 + 2.4) * 15, Math.sin(s * .11 + 2.4) * 4 - 1, Math.sin(s * .11 + 2.4) * 8);
+    small.userData.body.rotation.y = s * .2;
+    moon.position.set(Math.cos(s * .3) * 10.5, Math.sin(s * .3) * 5, Math.sin(s * .3) * 9);
+    bokeh.children.forEach(b => { b.position.y += Math.sin(s * .5 + b.userData.p) * .004; });
+
+    for (let i = 0; i < M; i++) {
+      const b = bits[i];
+      if (b.life > 0) {
+        b.life -= .011; b.p.add(b.v); b.v.multiplyScalar(.968); b.v.y -= .0022;
+        const a = Math.max(0, b.life);
+        bp.set([b.p.x, b.p.y, b.p.z, b.p.x - b.v.x * 6, b.p.y - b.v.y * 6 + .06, b.p.z - b.v.z * 6], i * 6);
+        bc.set([b.c[0] * a, b.c[1] * a, b.c[2] * a, 0, 0, 0], i * 6);
+      } else bc.fill(0, i * 6, i * 6 + 6);
+    }
+    bursts.geometry.attributes.position.needsUpdate = bursts.geometry.attributes.color.needsUpdate = true;
+    renderer.render(scene, camera);
+  }
+  addEventListener('resize', resize); resize();
+  if (calm) addEventListener('scroll', () => draw(0), {passive: true});
+  else (function frame(t) { if (!document.hidden && $('#room').hidden && $('#box').hidden) draw(t || 0); requestAnimationFrame(frame); })();
+}
+try { if (window.THREE) buildUniverse(); }
+catch (e) { $('#space').hidden = true; document.body.style.background = 'radial-gradient(at 60% 30%,#2a1a70,#050817 60%) fixed'; }
+
+/* ---------- Cursor ---------- */
+if (matchMedia('(pointer:fine)').matches) {
+  document.documentElement.classList.add('cursor');
+  let x = -99, y = -99, hx = -99, hy = -99;
+  addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; $('#halo').classList.toggle('big', !!e.target.closest('button')); });
+  (function follow() {
+    hx += (x - hx) * (calm ? 1 : .16); hy += (y - hy) * (calm ? 1 : .16);
+    $('#dot').style.transform = `translate(${x}px,${y}px)`; $('#halo').style.transform = `translate(${hx}px,${hy}px)`;
+    requestAnimationFrame(follow);
+  })();
+}
+addEventListener('pointermove', e => { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = e.clientY / innerHeight * 2 - 1; });
+addEventListener('pointerdown', e => { if (!e.target.closest('button')) space.spark(e.clientX, e.clientY, 24, .14); });
+
+/* ---------- Opening ---------- */
+const letters = s => { s.innerHTML = [...s.textContent].map(c => `<b aria-hidden="true">${c}</b>`).join(''); };
+letters($('#hero .h')); letters($('#hero .y'));
+let introTl, entering = false;
+function portalReady() {
+  if (introTl) introTl.kill();
+  if (window.gsap) gsap.killTweensOf(['#dark','#seed','.line','#portalWrap']);
+  $('#dark').style.opacity = 0; $('#seed').style.opacity = 0;
+  document.querySelectorAll('.line').forEach(l => l.style.opacity = 0);
+  Object.assign($('#portalWrap').style, {opacity: 1, visibility: 'visible', scale: '1'});
+  $('#skip').hidden = true; $('#enter').focus({preventScroll: true});
+}
+function opening() {
+  entering = false; lock(true); space.warp = 0;
+  $('#opening').hidden = false; $('#opening').style.opacity = 1; $('#skip').hidden = false;
+  $('#portalWrap').style.visibility = 'hidden'; $('#portalWrap').style.opacity = 0;
+  if (!G) return portalReady();
+  introTl = gsap.timeline()
+    .set('#dark', {opacity: 1}).set('#portalWrap', {opacity: 0, scale: .4})
+    .fromTo('#seed', {opacity: 0, scale: .2}, {opacity: 1, scale: 1, duration: 1.8}, .3)
+    .to('#dark', {opacity: 0, duration: 5}, 1.6)
+    .to('#seed', {scale: 4, opacity: 0, duration: 2.5}, 2)
+    .fromTo('#l1', {opacity: 0, y: 20, filter: 'blur(8px)'}, {opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.6}, 2)
+    .to('#l1', {opacity: 0, duration: .8}, 5)
+    .fromTo('#l2', {opacity: 0, y: 20, filter: 'blur(8px)'}, {opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.6}, 5.8)
+    .to('#l2', {opacity: 0, duration: .8}, 8.6)
+    .set('#portalWrap', {visibility: 'visible'}, 9)
+    .to('#portalWrap', {opacity: 1, scale: 1, duration: 1.8, ease: 'back.out(1.6)', onComplete: portalReady}, 9);
+}
+$('#skip').onclick = portalReady;
+function arrive() {
+  $('#opening').hidden = true; lock(false);
+  if (G) {
+    gsap.fromTo('#hero h1 b', {yPercent: 60, opacity: 0, rotateX: -80}, {yPercent: 0, opacity: 1, rotateX: 0, duration: 1.4, stagger: .07, ease: 'expo.out'});
+    gsap.fromTo(['#hero p','.cue'], {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 1.2, delay: .8, stagger: .3});
+  }
+  if (window.ScrollTrigger) ScrollTrigger.refresh();
+}
+$('#enter').onclick = () => {
+  if (entering) return; entering = true;
+  setSound(true); whoosh(2.4); chord([220, 329.6, 440, 659.3], .25, 3);
+  if (!G) return arrive();
+  gsap.timeline()
+    .to('#portalWrap', {scale: 7, opacity: 0, duration: 1.7, ease: 'power3.in'})
+    .to(space, {warp: 1, duration: 1.7, ease: 'power3.in'}, 0)
+    .to('#flash', {opacity: 1, duration: .5}, 1.5)
+    .add(arrive, 2)
+    .to(space, {warp: 0, duration: 1.6, ease: 'power3.out'}, 2)
+    .to('#flash', {opacity: 0, duration: 1.2}, 2.05);
+};
+
+/* ---------- Section reveals + navigation ---------- */
+const sections = [...document.querySelectorAll('main>section')];
+sections.forEach(s => {
+  const b = make('button', {title: s.dataset.name});
+  b.setAttribute('aria-label', 'Go to ' + s.dataset.name);
+  b.onclick = () => goTo(s.offsetTop);
+  $('#nav').append(b);
+});
+const spy = new IntersectionObserver(list => list.forEach(e => {
+  if (e.isIntersecting) [...$('#nav').children].forEach((b, i) => b.setAttribute('aria-current', sections[i] === e.target));
+}), {rootMargin: '-50% 0px -50% 0px'});
+sections.forEach(s => spy.observe(s));
+if (G && window.ScrollTrigger) {
+  const from = (targets, vars, trigger) => gsap.from(targets, Object.assign({opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: {trigger, start: 'top 70%'}}, vars));
+  from('#things .head>*', {y: 60, stagger: .2}, '#things');
+  from('#letterSec .head>*', {scale: 1.3, filter: 'blur(14px)', stagger: .2}, '#letterSec');
+  from('#chaos h2', {x: -90}, '#chaos');
+}
+
+/* ---------- Constellation ---------- */
+const sky = [
+  {name: 'The Distraction', x: 12, y: 62, fx: 'bloom', text: "You're my favourite distraction. Congratulations."},
+  {name: 'The Unnecessary', x: 31, y: 22, fx: 'comet', text: "Another year of you being unnecessarily adorable. Incredible."},
+  {name: 'The Coincidence', x: 52, y: 56, fx: 'fold', text: "Honestly, the universe could have done literally anything, and somehow it gave me you."},
+  {name: 'The Problem', x: 72, y: 18, fx: 'orbit', text: "2027 called. Apparently, you're still going to be my favourite problem."},
+  {name: 'The Habit', x: 87, y: 70, fx: 'beam', text: "Please continue being ridiculously amazing. It's becoming a habit."}
+];
+const found = new Set(); let lastStar, scramble;
+const NS = 'http://www.w3.org/2000/svg';
+sky.forEach((s, i) => {
+  if (i) {
+    const l = document.createElementNS(NS, 'line'), p = sky[i - 1];
+    Object.entries({x1: p.x, y1: p.y, x2: s.x, y2: s.y}).forEach(a => l.setAttribute(...a)); $('#lines').append(l);
+  }
+  const b = make('button', {className: 'star', innerHTML: `<span>${i + 1} / 5</span>`});
+  b.setAttribute('aria-label', 'Open star: ' + s.name);
+  b.style.left = s.x + '%'; b.style.top = s.y + '%';
+  b.onclick = () => {
+    lastStar = b; found.add(i); b.classList.add('found');
+    const panel = $('#panel'), msg = $('#msg');
+    panel.hidden = true; panel.className = ''; void panel.offsetWidth;
+    panel.hidden = false; panel.className = 'fx-' + s.fx;
+    $('#starName').textContent = s.name; clearInterval(scramble); msg.textContent = s.text;
+    if (s.fx === 'beam' && !calm) {
+      let n = 0; scramble = setInterval(() => {
+        msg.textContent = [...s.text].map((c, j) => j < n || c === ' ' ? c : '✦·*+'[Math.random() * 4 | 0]).join('');
+        if ((n += 2) > s.text.length + 1) clearInterval(scramble);
+      }, 40);
+    }
+    panel.focus({preventScroll: true});
+    note(440 * Math.pow(2, i * 2 / 12) * 2, 0, 1.8);
+    const r = b.getBoundingClientRect(); space.spark(r.x + 32, r.y + 32, 60, .24);
+    [...$('#lines').children].forEach((l, j) => l.classList.toggle('lit', found.has(j) && found.has(j + 1)));
+    $('#found').textContent = found.size === 5 ? 'Constellation complete. Psst: something tiny is hiding near the predictions.' : `${found.size} of 5 stars discovered`;
+    if (found.size === 5) chord([523.3, 659.3, 784, 1046.5], .15, 2);
+  };
+  $('#map').append(b);
+});
+const closePanel = () => { if ($('#panel').hidden) return; $('#panel').hidden = true; clearInterval(scramble); lastStar.focus({preventScroll: true}); };
+$('#closePanel').onclick = closePanel;
+
+/* ---------- Memory dimension ---------- */
+const placeholder = i => 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><defs><radialGradient id="g" cx="${.2 + (i % 3) * .3}" cy=".3" r=".9"><stop stop-color="${['#7957ff','#2a8fb0','#8a5ad0'][i % 3]}"/><stop offset="1" stop-color="#080b24"/></radialGradient></defs><rect width="600" height="800" fill="url(#g)"/><circle cx="300" cy="300" r="110" fill="none" stroke="#65e7ff" stroke-opacity=".6"/><ellipse cx="300" cy="300" rx="190" ry="45" fill="none" stroke="#c8bbff" stroke-opacity=".5" transform="rotate(-18 300 300)"/><g fill="#e7eaf6" text-anchor="middle" font-family="Georgia,serif"><text x="300" y="560" font-size="48">Memory ${i + 1}</text><text x="300" y="610" font-size="26">your photo goes here</text></g></svg>`);
+const P = CONFIG.photos, src = P.map((p, i) => p.src || placeholder(i));
+let at = 0, target = 0, shown = -1, dragged = false, opener, big = 0;
+const mems = P.map((p, i) => {
+  const b = make('button', {className: 'mem'}), tilt = make('div', {className: 'tilt'}), img = make('img', {alt: p.caption, draggable: false});
+  img.onerror = () => { img.onerror = null; src[i] = img.src = placeholder(i); };
+  img.src = src[i]; tilt.append(img); b.append(tilt);
+  b.onclick = () => { if (dragged) return; if (i !== Math.round(at)) return jump(i); opener = b; $('#box').hidden = false; lock(true); view(i); $('#bClose').focus(); };
+  b.onpointermove = e => { if (calm || e.pointerType !== 'mouse') return; const r = b.getBoundingClientRect(); tilt.style.transform = `rotateY(${((e.clientX - r.x) / r.width - .5) * 18}deg) rotateX(${(.5 - (e.clientY - r.y) / r.height) * 14}deg)`; };
+  b.onpointerleave = () => { tilt.style.transform = ''; };
+  b.onfocus = () => { if (b.matches(':focus-visible') && i !== Math.round(target)) jump(i); };
+  $('#ring').append(b); return b;
+});
+const memSec = $('#memories');
+const range = () => memSec.offsetHeight - innerHeight;
+const jump = i => goTo(memSec.offsetTop + range() * Math.max(0, Math.min(P.length - 1, i)) / (P.length - 1));
+function place() {
+  target = Math.max(0, Math.min(1, (scrollY - memSec.offsetTop) / range())) * (P.length - 1);
+  at += (target - at) * (calm ? 1 : .1);
+  const spread = Math.min(360, innerWidth * .56);
+  mems.forEach((m, i) => {
+    const d = i - at, a = Math.abs(d);
+    m.style.transform = `translate3d(${d * spread}px,${Math.sin(d * 1.3) * 24}px,${-a * 260}px) rotateY(${Math.max(-55, Math.min(55, -d * 32))}deg)`;
+    m.style.opacity = Math.max(0, 1 - a * .3); m.style.zIndex = 100 - Math.round(a * 10);
+    m.style.visibility = a > 3 ? 'hidden' : 'visible';
+  });
+  const n = Math.round(at); if (n !== shown) { shown = n; $('#cap').textContent = P[n].caption; }
+  requestAnimationFrame(place);
+}
+place();
+$('#back').onclick = () => jump(Math.round(target) - 1);
+$('#fwd').onclick = () => jump(Math.round(target) + 1);
+let downX = null;
+$('#stage').addEventListener('pointerdown', e => { downX = e.clientX; dragged = false; });
+addEventListener('pointerup', e => {
+  if (downX === null) return;
+  const dx = e.clientX - downX; downX = null;
+  if (Math.abs(dx) > 45) { dragged = true; jump(Math.round(target) - Math.sign(dx)); setTimeout(() => dragged = false, 50); }
+});
+addEventListener('pointercancel', () => downX = null);
+function view(i) {
+  big = (i + P.length) % P.length;
+  const im = $('#boxImg'); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = '';
+  im.src = src[big]; im.alt = $('#boxCap').textContent = P[big].caption; note(880, 0, .6);
+}
+const closeBox = () => { $('#box').hidden = true; lock(false); opener.focus({preventScroll: true}); };
+$('#bClose').onclick = closeBox; $('#bPrev').onclick = () => view(big - 1); $('#bNext').onclick = () => view(big + 1);
+
+/* ---------- Letter ---------- */
+const LETTER = `Hey you,
+
+Another year is here, and I just wanted to remind you how incredibly special you are.
+
+Thank you for the random laughs, the conversations, the chaos and all those little moments that somehow make ordinary days better.
+
+I hope 2027 gives you countless reasons to smile, opportunities to grow and memories you'll never forget.
+
+And obviously, I hope you continue tolerating my nonsense because unfortunately, I'm not planning to stop.
+
+Stay amazing, stay weird, and never forget that you're one of my favourite people.
+
+Here's to another beautiful year.
+
+Happy New Year! ❤️`;
+$('#ghost').textContent = $('#readable').textContent = LETTER;
+let typer, pos = 0;
+const finishLetter = () => { clearTimeout(typer); $('#typed').textContent = LETTER; $('#all').hidden = true; };
+function type() {
+  $('#typed').textContent = LETTER.slice(0, ++pos);
+  if (pos >= LETTER.length) return finishLetter();
+  typer = setTimeout(type, /[.,!]/.test(LETTER[pos - 1]) ? 230 : 30);
+}
+$('#env').onclick = () => {
+  const env = $('#env'); if (env.classList.contains('open')) return;
+  env.classList.add('open'); chord([329.6, 493.9, 659.3, 987.8], .18, 2);
+  const r = env.getBoundingClientRect(); space.spark(r.x + r.width / 2, r.y + r.height / 2, 160, .35);
+  setTimeout(() => {
+    env.hidden = true; $('#envHint').hidden = true; $('#paper').hidden = false;
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+    $('#paper').focus({preventScroll: true});
+    goTo($('#paper').getBoundingClientRect().top + scrollY - 40);
+    calm ? finishLetter() : type();
+  }, calm ? 0 : 1700);
+};
+$('#all').onclick = finishLetter;
+
+/* ---------- Chaos corner ---------- */
+[[99, "chance you'll still be dramatic."], [100, "chance I'll still annoy you."], [87, "chance we'll laugh at something incredibly stupid."],
+ [100, "chance you're going to deny being adorable."], [0, "chance I'll admit defeat in an argument."]].forEach(([p, t]) => {
+  const li = make('li', {innerHTML: `<b>${p}%</b><span>${t}</span><i style="--p:${p}%"></i>`}); $('#preds').append(li);
+});
+if (G && window.ScrollTrigger) gsap.from('.preds li', {x: 120, opacity: 0, stagger: .15, duration: 1, ease: 'expo.out', clearProps: 'all', scrollTrigger: {trigger: '#preds', start: 'top 80%'}});
+const fates = [
+  "Fate confirmed: you will steal my food, deny it, and be forgiven within four seconds.",
+  "The stars predict 2,027 pointless arguments. You win most. I will call it “a tie”.",
+  "Alert: dangerous levels of cuteness in March. No known cure. I'm not looking for one.",
+  "Result: still us. Slightly older, equally unserious, very much worth it."
+];
+let fate = 0, scanning = false;
+$('#calc').onclick = () => {
+  if (scanning) return; scanning = true;
+  const logs = ['> measuring drama levels…', '> counting unanswered “wyd?” messages…', '> consulting a very biased planet…', '> fate located.'];
+  let n = 0; $('#result').hidden = true; $('#chaos').classList.add('scanning'); $('#calc').textContent = 'SCANNING…';
+  const step = setInterval(() => {
+    n += 4; $('#pct').textContent = n + '%'; $('#log').textContent = logs[Math.min(3, n / 30 | 0)];
+    if (n % 12 === 0) note(500 + n * 9, 0, .15, .04);
+    if (n < 100) return;
+    clearInterval(step); scanning = false; $('#chaos').classList.remove('scanning');
+    $('#result').textContent = fates[fate++ % fates.length]; $('#result').hidden = false; $('#calc').textContent = 'RECALCULATE OUR FATE';
+    chord([659.3, 830.6, 987.8, 1318.5]);
+    const r = $('#radar').getBoundingClientRect(); space.spark(r.x + r.width / 2, r.y + r.height / 2, 200, .35);
+  }, calm ? 8 : 130);
+};
+
+/* ---------- Twelve orbits ---------- */
+[["JAN","A slow breakfast date. No phones, plenty of teasing."],["FEB","I act like Valentine's isn't a big deal. Then make it one."],["MAR","One new place neither of us has been."],
+ ["APR","A silly photoshoot. You pick the poses, I regret it."],["MAY","Ice cream as emergency heat relief."],["JUN","First proper rain: chai and something fried."],
+ ["JUL","A movie night where you fall asleep first."],["AUG","We try cooking something far too ambitious."],["SEP","A long walk with no destination."],
+ ["OCT","Dressing up and going out to be unbearably cute."],["NOV","A day that's entirely your choice."],["DEC","We look back and argue about the best bit."]
+].forEach(([m, plan], i) => {
+  const a = i / 12 * Math.PI * 2 - Math.PI / 2, b = make('button', {textContent: m});
+  b.style.left = 50 + 50 * Math.cos(a) + '%'; b.style.top = 50 + 50 * Math.sin(a) + '%';
+  b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => {
+    document.querySelectorAll('#dial button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#core').innerHTML = `<b>${m}</b><span>${plan}</span>`;
+    note(392 * Math.pow(2, i / 12), 0, 1.4);
+    const r = b.getBoundingClientRect(); space.spark(r.x + 24, r.y + 24, 40, .18);
+  };
+  $('#dial').append(b);
+});
+
+/* ---------- Scratch vouchers ---------- */
+const tickets = ["One dinner date. You choose the place, I don't complain about the bill.",
+  "One argument you automatically win. Choose wisely.",
+  "One whole day of unlimited attention, compliments included."].map(text => {
+  const wrap = make('div'), t = make('div', {className: 'ticket'}), c = make('canvas'), show = make('button', {className: 'reveal', textContent: 'OR TAP TO REVEAL'});
+  const words = make('p', {textContent: text}); words.setAttribute('aria-hidden', 'true');
+  c.setAttribute('aria-hidden', 'true'); t.append(words, c); wrap.append(t, show); $('#tickets').append(wrap);
+  let strokes = 0, down = false;
+  const x = c.getContext('2d');
+  const open = () => {
+    if (t.classList.contains('done')) return;
+    t.classList.add('done'); words.removeAttribute('aria-hidden'); show.textContent = 'CLAIMED ♡'; chord([784, 987.8, 1318.5]);
+    const r = t.getBoundingClientRect(); space.spark(r.x + r.width / 2, r.y + r.height / 2, 90, .3);
+  };
+  const paint = () => {
+    c.width = t.clientWidth; c.height = t.clientHeight; strokes = 0;
+    const g = x.createLinearGradient(0, 0, c.width, c.height); g.addColorStop(0, '#c8bbff'); g.addColorStop(.5, '#65e7ff'); g.addColorStop(1, '#7957ff');
+    x.globalCompositeOperation = 'source-over'; x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#050817'; x.font = '500 14px Outfit, sans-serif'; x.textAlign = 'center'; x.fillText('✦  SCRATCH ME  ✦', c.width / 2, c.height / 2 + 5);
+  };
+  const scratch = e => {
+    if (!down) return;
+    const r = c.getBoundingClientRect(); x.globalCompositeOperation = 'destination-out';
+    x.beginPath(); x.arc(e.clientX - r.x, e.clientY - r.y, 26, 0, 7); x.fill();
+    if (++strokes > 28) open();
+  };
+  c.onpointerdown = e => { down = true; c.setPointerCapture(e.pointerId); scratch(e); };
+  c.onpointermove = scratch; c.onpointerup = c.onpointercancel = () => down = false;
+  show.onclick = open;
+  return {reset() { t.classList.remove('done'); words.setAttribute('aria-hidden', 'true'); show.textContent = 'OR TAP TO REVEAL'; paint(); }, paint};
+});
+tickets.forEach(t => t.paint());
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; tickets.forEach(t => t.paint()); } });
+
+/* ---------- Terms ---------- */
+const excuses = ["Decline request lost in the post. Try again.", "Are you sure? You look really cute being difficult.",
+  "Your appeal was reviewed by me. Shockingly, I rejected it.", "Fine, you may decline. I'll just keep flirting with you until you change your mind."];
+let nope = 0;
+$('#decline').onclick = () => {
+  $('#verdictT').textContent = excuses[Math.min(nope++, 3)];
+  $('#decline').style.scale = Math.max(.75, 1 - nope * .08); $('#accept').style.scale = Math.min(1.12, 1 + nope * .03);
+  note(300 - nope * 25, 0, .4);
+};
+$('#accept').onclick = () => {
+  $('#verdictT').textContent = "Excellent choice. Your first flirt is already on its way: hi, gorgeous.";
+  $('#stamp').hidden = false; chord([523.3, 659.3, 784, 1046.5]);
+  const r = $('#accept').getBoundingClientRect(); space.spark(r.x + r.width / 2, r.y, 110, .32);
+};
+function resetTerms() { nope = 0; $('#verdictT').textContent = ''; $('#stamp').hidden = true; $('#accept').style.scale = $('#decline').style.scale = ''; }
+
+/* ---------- Wish ---------- */
+$('#release').onclick = () => {
+  const text = $('#wishText').value.trim();
+  if (!text) { $('#wishNote').textContent = 'Write a tiny wish first.'; $('#wishText').focus(); return; }
+  try { localStorage.setItem('wish2027', text); } catch (e) {}
+  if (!calm) { const o = make('i', {className: 'orb'}); $('#wish').append(o); setTimeout(() => o.remove(), 4600); }
+  $('#wishText').value = ''; $('#wishNote').textContent = 'Released. The universe has been told to take it seriously.';
+  whoosh(1.6); chord([523.3, 784, 1046.5, 1568], .25, 2.5);
+};
+
+/* ---------- The real midnight ---------- */
+const NEW_YEAR = +new Date(2027, 0, 1);
+if (Date.now() < NEW_YEAR) {
+  const watch = setInterval(() => {
+    if (Date.now() < NEW_YEAR) return;
+    clearInterval(watch); $('#midnight').hidden = false; space.explode();
+    chord([261.6, 392, 523.3, 659.3, 784, 1046.5], .1, 4, .07);
+  }, 500);
+}
+$('#toFinale').onclick = () => {
+  $('#midnight').hidden = true; $('#box').hidden = true; $('#room').hidden = true;
+  if (!$('#opening').hidden) { portalReady(); arrive(); } else lock(false);
+  resetFinale(); goTo($('#finale').offsetTop); setTimeout(() => { if (!running) runFinale(); }, 1400);
+};
+
+/* ---------- Secret room ---------- */
+const flies = $('#flies'), fc = flies.getContext('2d'); let swarm = [], flyRaf;
+const addFlies = n => { for (let i = 0; i < n && swarm.length < 260; i++) swarm.push({x: innerWidth / 2 + R(-30, 30), y: innerHeight * .55 + R(-30, 30), vx: R(-2.5, 2.5), vy: R(-3, 1), p: R(0, 7)}); };
+function flyFrame(t) {
+  fc.clearRect(0, 0, flies.width, flies.height); fc.globalCompositeOperation = 'lighter';
+  const mx = (pointer.x + 1) / 2 * innerWidth, my = (pointer.y + 1) / 2 * innerHeight;
+  for (const f of swarm) {
+    if (!calm) {
+      f.vx += R(-.12, .12) + (mx - f.x) * .00004; f.vy += R(-.12, .12) + (my - f.y) * .00004;
+      f.vx *= .98; f.vy *= .98; f.x += f.vx; f.y += f.vy;
+      if (f.x < 0 || f.x > innerWidth) f.vx *= -1; if (f.y < 0 || f.y > innerHeight) f.vy *= -1;
+    }
+    const a = .5 + .5 * Math.sin(t / 300 + f.p);
+    fc.fillStyle = `rgba(255,190,70,${a * .15})`; fc.beginPath(); fc.arc(f.x, f.y, 11, 0, 7); fc.fill();
+    fc.fillStyle = `rgba(255,240,180,${.4 + a * .6})`; fc.beginPath(); fc.arc(f.x, f.y, 2.2, 0, 7); fc.fill();
+  }
+  if (!calm) flyRaf = requestAnimationFrame(flyFrame);
+}
+const notes = [
+  "You make boring errands feel like side quests.",
+  "Your laugh is on my list of favourite sounds. Near the very top.",
+  "Official ruling: you were right once in 2026. I won't say when.",
+  "If you're reading this, you owe me one hug. The room has rules.",
+  "You're pretty awesome. Annoyingly, consistently awesome."
+];
+let noteAt = 0;
+$('#secretKey').onclick = () => {
+  flies.width = innerWidth; flies.height = innerHeight; swarm = []; $('#room').hidden = false; lock(true);
+  addFlies(45); cancelAnimationFrame(flyRaf); flyFrame(0);
+  chord([392, 493.9, 587.3, 784, 987.8], .2, 2.4); $('#leave').focus({preventScroll: true});
+};
+$('#jar').onclick = () => { addFlies(30); $('#note').textContent = notes[noteAt++ % notes.length]; note(1046.5 + noteAt % 5 * 120, 0, 1.4); if (calm) flyFrame(0); };
+const leaveRoom = () => { $('#room').hidden = true; cancelAnimationFrame(flyRaf); lock(false); $('#secretKey').focus({preventScroll: true}); };
+$('#leave').onclick = leaveRoom;
+
+addEventListener('keydown', e => {
+  if (!$('#box').hidden) { if (e.key === 'Escape') closeBox(); if (e.key === 'ArrowLeft') view(big - 1); if (e.key === 'ArrowRight') view(big + 1); }
+  else if (e.key === 'Escape') { if (!$('#room').hidden) leaveRoom(); else closePanel(); }
+});
+
+/* ---------- Finale ---------- */
+if (CONFIG.herName) $('#hny').textContent = `HAPPY NEW YEAR, ${CONFIG.herName.toUpperCase()}.`;
+const clock = $('#clock');
+const svg = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(a => n.setAttribute(...a)); clock.append(n); return n; };
+[104, 92, 58].forEach((r, i) => svg('circle', {r, fill: 'none', stroke: i === 1 ? '#65e7ff' : '#c8bbff', 'stroke-opacity': i === 1 ? .8 : .3, 'stroke-width': i === 1 ? 1.2 : .6, 'stroke-dasharray': i === 2 ? '1 5' : 'none'}));
+for (let i = 0; i < 60; i++) svg('line', {x1: 0, y1: -90, x2: 0, y2: i % 5 ? -86 : -79, stroke: '#e7eaf6', 'stroke-width': i % 5 ? .5 : 1.4, transform: `rotate(${i * 6})`});
+[['XII', 0, -66], ['III', 70, 4], ['VI', 0, 73], ['IX', -70, 4]].forEach(([t, x, y]) => svg('text', {x, y, fill: '#c8bbff', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'Fraunces,serif'}).textContent = t);
+const hour = svg('line', {x1: 0, y1: 8, x2: 0, y2: -46, stroke: '#e7eaf6', 'stroke-width': 3.5, 'stroke-linecap': 'round'});
+const minute = svg('line', {x1: 0, y1: 12, x2: 0, y2: -74, stroke: '#65e7ff', 'stroke-width': 1.8, 'stroke-linecap': 'round'});
+svg('circle', {r: 4.5, fill: '#fff'});
+const hands = m => { minute.setAttribute('transform', `rotate(${m * 6})`); hour.setAttribute('transform', `rotate(${-30 + (m + 60) * .5})`); };
+hands(-55);
+function tick() {
+  const ms = new Date(2027, 0, 1) - Date.now(), p = n => String(n).padStart(2, '0');
+  $('#countdown').textContent = ms > 0 ? `${p(Math.floor(ms / 36e5))} : ${p(Math.floor(ms / 6e4) % 60)} : ${p(Math.floor(ms / 1000) % 60)} UNTIL MIDNIGHT` : 'IT IS OFFICIALLY 2027';
+}
+tick(); setInterval(tick, 1000);
+let finaleTimers = [], clockRaf, running = false;
+function resetFinale() {
+  running = false; finaleTimers.forEach(clearTimeout); finaleTimers = []; cancelAnimationFrame(clockRaf);
+  document.querySelectorAll('#finale .f').forEach(n => n.classList.remove('in')); $('#veil').classList.remove('on'); hands(-55);
+}
+function runFinale() {
+  running = true;
+  const lines = document.querySelectorAll('#finale .f');
+  const later = (ms, fn) => finaleTimers.push(setTimeout(fn, calm ? 0 : ms));
+  const start = performance.now();
+  const sweep = now => {
+    const k = calm ? 1 : Math.min(1, (now - start) / 5000);
+    hands(-55 * (1 - k * k * (3 - 2 * k)));
+    if (k < 1) clockRaf = requestAnimationFrame(sweep);
+  };
+  clockRaf = requestAnimationFrame(sweep);
+  for (let i = 0; i < 10; i++) later(i * 500, () => note(i % 2 ? 1200 : 900, 0, .08, .04));
+  later(600, () => { $('#veil').classList.add('on'); lines[0].classList.add('in'); });
+  later(2900, () => lines[1].classList.add('in'));
+  later(5200, () => {
+    space.explode(); whoosh(1.5); chord([261.6, 392, 523.3, 659.3, 784, 1046.5, 1318.5], .09, 4, .07);
+    lines[2].classList.add('in');
+    if (!calm) goTo($('#hny').getBoundingClientRect().top + scrollY - innerHeight * .25);
+  });
+  later(6600, () => lines[3].classList.add('in'));
+  later(7800, () => lines[4].classList.add('in'));
+  later(8600, () => lines[5].classList.add('in'));
+}
+new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) { if (!running) runFinale(); }
+  else if (running) resetFinale();
+}, {rootMargin: '0px 0px -45% 0px'}).observe($('#finale'));
+
+$('#replay').onclick = () => {
+  resetFinale(); closePanel();
+  found.clear(); document.querySelectorAll('.star').forEach(s => s.classList.remove('found'));
+  document.querySelectorAll('#lines line').forEach(l => l.classList.remove('lit')); $('#found').textContent = 'Touch a star.';
+  clearTimeout(typer); pos = 0; $('#typed').textContent = ''; $('#paper').hidden = true; $('#all').hidden = false;
+  $('#env').classList.remove('open'); $('#env').hidden = false; $('#envHint').hidden = false;
+  resetTerms();
+  tickets.forEach(t => t.reset()); $('#wishText').value = '';
+  document.querySelectorAll('#dial button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  $('#core').innerHTML = "<b>2027</b><span>One lap around the sun. I've made some plans.</span>";
+  $('#result').hidden = true; $('#log').textContent = ''; $('#pct').textContent = '??';
+  if (lenis) lenis.scrollTo(0, {immediate: true, force: true}); else scrollTo(0, 0);
+  opening();
+};
+
+const ready = () => { if ($('#loader').classList.contains('done')) return; $('#loader').classList.add('done'); opening(); };
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(ready);
+setTimeout(ready, 2500);
+</script>
+</body>
+</html>
